@@ -1,0 +1,14 @@
+Flask==3.0.0
+Werkzeug==3.0.1
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+ultralytics==8.1.0
+easyocr==1.7.1
+pytesseract==0.3.10
+shapely==2.0.2
+pandas==2.1.4
+openpyxl==3.1.2
+numpy==1.24.3
+torch==2.1.2
+torchvision==0.16.2
+Pillow==10.1.0
