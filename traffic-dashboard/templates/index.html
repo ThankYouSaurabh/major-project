@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Traffic Analysis Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <div class="badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-video-icon lucide-video icon">
+                    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+                    <rect x="2" y="6" width="14" height="12" rx="2" />
+                </svg>
+                AI-Powered Traffic Analysis
+            </div>
+            <h1 class="title">Traffic Analysis Dashboard</h1>
+            <p class="subtitle">
+                Upload traffic videos, define zones, and generate reports
+            </p>
+        </div>
+
+        <!-- Steps -->
+        <div class="steps">
+            <div class="step active" id="step1">
+                <div class="circle">1</div>
+                <div>Upload Video</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="circle">2</div>
+                <div>Define Zones</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="circle">3</div>
+                <div>Process</div>
+            </div>
+            <div class="step" id="step4">
+                <div class="circle">4</div>
+                <div>Results</div>
+            </div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div id="uploadSection" class="card">
+
+            <h3>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-upload-icon lucide-upload icon">
+                    <path d="M12 3v12" />
+                    <path d="m17 8-5-5-5 5" />
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                </svg>
+
+                Upload Video & Configure Settings
+            </h3>
+
+            <form id="uploadForm">
+
+                <div class="upload-box" onclick="videoFile.click()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24" fill="none"
+                        stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-video-icon lucide-video ">
+                        <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+                        <rect x="2" y="6" width="14" height="12" rx="2" />
+                    </svg>
+                    <p><strong>Click to upload</strong> or drag and drop</p>
+                    <span>Supports MP4, AVI, MOV, MKV</span>
+                    <input type="file" id="videoFile" name="video" hidden required>
+                    <div id="fileName"></div>
+                </div>
+
+                <div class="controls">
+
+                    <!-- MODEL SIZE -->
+                    <div class="control-group">
+                        <label class="control-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-square-icon lucide-square icon">
+                                <rect width="18" height="18" x="3" y="3" rx="2" />
+                            </svg>
+                            Model Size
+                        </label>
+
+                        <div class="model-toggle">
+                            <button class="active">640px</button>
+                            <button>1280px</button>
+                        </div>
+
+                        <p class="helper">Faster processing</p>
+                        <input type="hidden" id="modelSize" name="model_size" value="640">
+                    </div>
+
+
+                    <!-- CONFIDENCE -->
+                    <div class="control-group">
+                        <label class="control-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-monitor-cog-icon lucide-monitor-cog icon">
+                                <path d="M12 17v4" />
+                                <path d="m14.305 7.53.923-.382" />
+                                <path d="m15.228 4.852-.923-.383" />
+                                <path d="m16.852 3.228-.383-.924" />
+                                <path d="m16.852 8.772-.383.923" />
+                                <path d="m19.148 3.228.383-.924" />
+                                <path d="m19.53 9.696-.382-.924" />
+                                <path d="m20.772 4.852.924-.383" />
+                                <path d="m20.772 7.148.924.383" />
+                                <path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" />
+                                <path d="M8 21h8" />
+                                <circle cx="18" cy="6" r="3" />
+                            </svg>
+
+                            Confidence: <span id="confidenceValue">0.50
+
+                            </span></label>
+
+                        <input type="range" id="confidence" name="confidence" min="0.1" max="1" step="0.05" value="0.5">
+
+                        <p class="helper">Higher = fewer false positives</p>
+                    </div>
+
+
+                    <!-- FRAME PROCESSING -->
+                    <div class="control-group">
+                        <label class="control-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="lucide lucide-fast-forward-icon lucide-fast-forward icon">
+                                <path d="M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z" />
+                                <path d="M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z" />
+                            </svg>
+                            Frame Processing
+                        </label>
+
+                        <div class="frame-box">
+                            <span>Skip every 2nd frame</span>
+                            <div class="switch" id="frameSwitch"></div>
+                        </div>
+
+                        <p class="helper">2x faster with minimal accuracy loss</p>
+                        <input type="hidden" id="skipFrames" name="skip_frames" value="false">
+                    </div>
+
+                </div>
+
+                <button class="next-btn">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-play-icon lucide-play icon">
+                        <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+                    </svg>
+                    Next: Define Zones
+                </button>
+
+            </form>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="zoneSection" class="card" style="display:none;">
+            <h3>🎯 Define Zones</h3>
+
+            <p>(Click to add points, double-click to finish)</p>
+
+            <div class="zone-top">
+
+                <div class="zone-inputs">
+                    <input type="text" id="zoneName" value="Zone 1">
+
+                    <div class="color-picker">
+                        <input type="color" id="zoneColor" value="#ff0000">
+                    </div>
+                </div>
+
+                <div class="zone-actions">
+                    <button type="button" class="btn-secondary" onclick="clearCurrentPolygon()">Clear</button>
+                    <button type="button" class="btn-secondary" onclick="undoLastPoint()">Undo</button>
+                </div>
+
+            </div>
+
+            <div id="zoneList" class="zone-list"></div>
+
+            <canvas id="polygonCanvas"></canvas>
+
+            <button class="next-btn" onclick="saveZonesAndProcess()">
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-play-icon lucide-play icon">
+                    <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+                </svg>
+
+                Start Processing
+            </button>
+        </div>
+
+    </div>
+
+    <div id="processingOverlay" class="processing-overlay">
+        <div class="processing-box">
+            <div class="loader"></div>
+            <p>Processing video...</p>
+        </div>
+    </div>
+
+    <script>
+        // MODEL TOGGLE
+        const modelBtns = document.querySelectorAll(".model-toggle button");
+        const modelInput = document.getElementById("modelSize");
+
+        modelBtns.forEach(btn => {
+            btn.onclick = () => {
+                modelBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                modelInput.value = btn.innerText.replace("px", "");
+            };
+        });
+
+        // CONFIDENCE
+        const slider = document.getElementById("confidence");
+        const confValue = document.getElementById("confidenceValue");
+
+        slider.oninput = () => {
+            confValue.innerText = parseFloat(slider.value).toFixed(2);
+        };
+        // SWITCH
+        const sw = document.getElementById("frameSwitch");
+        const hidden = document.getElementById("skipFrames");
+
+        sw.onclick = () => {
+            sw.classList.toggle("active");
+            hidden.value = sw.classList.contains("active") ? "true" : "false";
+        };
+
+        // FILE NAME
+        videoFile.onchange = () => {
+            fileName.innerText = videoFile.files[0].name;
+        };
+    </script>
+
+    <!-- IMPORTANT: KEEP YOUR ORIGINAL LOGIC BELOW -->
+
+
+    <!-- KEEP YOUR ORIGINAL JS BELOW (IMPORTANT) -->
+    <!-- COPY everything from your old script AFTER THIS -->
+    <script>
+        let sessionId = null;
+        let canvas, ctx;
+        let currentPolygon = [];
+        let completedPolygons = [];
+        let videoInfo = null;
+        let originalImage = null;
+        let currentZoneName = 'Zone 1';
+        let zoneCounter = 1;
+
+        // Update confidence value display
+        document.getElementById('confidence').addEventListener('input', function (e) {
+            document.getElementById('confidenceValue').textContent = e.target.value;
+        });
+
+        // File selection
+        document.getElementById('videoFile').addEventListener('change', function (e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.getElementById('fileName').innerHTML =
+                    `<i class="bi bi-file-earmark-play"></i> <strong>${fileName}</strong>`;
+            }
+        });
+
+        // Upload form submission
+        document.getElementById('uploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            formData.append('skip_frames', document.getElementById('skipFrames').value);
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+
+                sessionId = data.session_id;
+                videoInfo = data.video_info;
+
+                // Setup canvas
+                setupCanvas(data.frame_url);
+
+                // Move to step 2
+                document.getElementById('uploadSection').style.display = 'none';
+                document.getElementById('zoneSection').style.display = 'block';
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step1').classList.add('completed');
+                document.getElementById('step2').classList.add('active');
+
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+            }
+        });
+
+        // Setup canvas for polygon drawing
+        function setupCanvas(imageUrl) {
+            canvas = document.getElementById('polygonCanvas');
+            ctx = canvas.getContext('2d');
+
+            const img = new Image();
+            img.onload = function () {
+                // Store original image
+                originalImage = img;
+
+                // Set canvas size to match image
+                canvas.width = img.width;
+                canvas.height = img.height;
+
+                // Draw initial image
+                redrawCanvas();
+
+                // Add event listeners
+                canvas.addEventListener('click', handleCanvasClick);
+                canvas.addEventListener('dblclick', handleCanvasDoubleClick);
+                canvas.addEventListener('mousemove', handleCanvasMouseMove);
+            };
+            img.src = imageUrl;
+        }
+
+        // Handle canvas click (add point)
+        function handleCanvasClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            currentPolygon.push({ x, y });
+            redrawCanvas();
+        }
+
+        // Handle double-click (complete polygon)
+        function handleCanvasDoubleClick(e) {
+            e.preventDefault();
+
+            if (currentPolygon.length >= 3) {
+                const zoneName = document.getElementById('zoneName').value.trim() || `Zone ${zoneCounter}`;
+                const zoneColor = document.getElementById('zoneColor').value;
+
+                completedPolygons.push({
+                    name: zoneName,
+                    points: [...currentPolygon],
+                    color: zoneColor
+                });
+
+                currentPolygon = [];
+                zoneCounter++;
+
+                // Update zone name for next polygon
+                document.getElementById('zoneName').value = `Zone ${zoneCounter}`;
+
+                // Update zone list
+                updateZoneList();
+                redrawCanvas();
+            }
+        }
+
+        // Handle mouse move (show preview)
+        function handleCanvasMouseMove(e) {
+            if (currentPolygon.length === 0) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            redrawCanvas();
+
+            // Draw preview line
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(currentPolygon[currentPolygon.length - 1].x,
+                currentPolygon[currentPolygon.length - 1].y);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Redraw canvas
+        function redrawCanvas() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw original image
+            ctx.drawImage(originalImage, 0, 0);
+
+            // Draw completed polygons
+            completedPolygons.forEach(polygon => {
+                ctx.fillStyle = polygon.color + '40'; // 25% opacity
+                ctx.strokeStyle = polygon.color;
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.moveTo(polygon.points[0].x, polygon.points[0].y);
+                for (let i = 1; i < polygon.points.length; i++) {
+                    ctx.lineTo(polygon.points[i].x, polygon.points[i].y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Draw zone name
+                const centerX = polygon.points.reduce((sum, p) => sum + p.x, 0) / polygon.points.length;
+                const centerY = polygon.points.reduce((sum, p) => sum + p.y, 0) / polygon.points.length;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(polygon.name, centerX, centerY);
+            });
+
+            // Draw current polygon in progress
+            if (currentPolygon.length > 0) {
+                ctx.strokeStyle = document.getElementById('zoneColor').value;
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.moveTo(currentPolygon[0].x, currentPolygon[0].y);
+                for (let i = 1; i < currentPolygon.length; i++) {
+                    ctx.lineTo(currentPolygon[i].x, currentPolygon[i].y);
+                }
+                ctx.stroke();
+
+                // Draw points
+                currentPolygon.forEach(point => {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 5, 0, 2 * Math.PI);
+                    ctx.fill();
+                });
+            }
+        }
+
+        // Update zone list display
+        function updateZoneList() {
+            const zoneList = document.getElementById('zoneList');
+            zoneList.innerHTML = '';
+
+            completedPolygons.forEach((zone, index) => {
+                const zoneItem = document.createElement('div');
+                zoneItem.className = 'zone-item';
+                zoneItem.style.borderLeftColor = `4px solid ${zone.color}`;
+                zoneItem.innerHTML = `
+                    <div>
+                        <strong>${zone.name}</strong>
+                        <div class="text-muted small">${zone.points.length} points</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteZone(${index})">✕</button>
+                `;
+                zoneList.appendChild(zoneItem);
+            });
+        }
+
+        // Clear current polygon
+        function clearCurrentPolygon() {
+            currentPolygon = [];
+            redrawCanvas();
+        }
+
+        // Undo last point
+        function undoLastPoint() {
+            if (currentPolygon.length > 0) {
+                currentPolygon.pop();
+                redrawCanvas();
+            }
+        }
+
+        // Delete zone
+        function deleteZone(index) {
+            completedPolygons.splice(index, 1);
+            updateZoneList();
+            redrawCanvas();
+        }
+
+        // Save zones and start processing
+        async function saveZonesAndProcess() {
+            if (completedPolygons.length < 2) {
+                alert('Please define at least 2 zones to track vehicle movement.');
+                return;
+            }
+
+            try {
+                // Save zones
+                await fetch('/save_zones', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        zones: completedPolygons
+                    })
+                });
+
+                // Show processing overlay
+                document.getElementById('processingOverlay').style.display = 'flex';
+
+                // Start processing
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Processing error: ' + data.error);
+                    document.getElementById('processingOverlay').style.display = 'none';
+                    return;
+                }
+
+                // Redirect to results page
+                window.location.href = `/results/${sessionId}`;
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+                document.getElementById('processingOverlay').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>
